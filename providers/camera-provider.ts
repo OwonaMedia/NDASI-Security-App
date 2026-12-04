@@ -1,3 +1,4 @@
+import { posterSrc, videoSrc } from "../lib/media";
 import type { Camera, CameraEvent, CameraStatus, DemoData } from "../lib/types";
 
 export interface Capabilities { ptz: boolean; audio: boolean; snapshot: boolean }
@@ -32,9 +33,9 @@ export class MockCameraProvider implements CameraProvider {
   async getStatus(id: string) { return this.find(id).status; }
   async getStream(id: string): Promise<Stream> {
     if (this.find(id).status === "OFFLINE") throw new Error("CAMERA_OFFLINE");
-    return { kind: "demo", label: "DEMO", src: `synthetic:${id}` };
+    return { kind: "demo", label: "DEMO", src: videoSrc(id) };
   }
-  async getSnapshot(id: string) { this.find(id); return `synthetic:${id}`; }
+  async getSnapshot(id: string) { this.find(id); return posterSrc(id); }
   async getCapabilities(id: string) { return { ptz: this.find(id).protocol === "ONVIF", audio: false, snapshot: true }; }
   async getEvents(id: string) { return this.data.events.filter((e) => e.cameraId === id); }
   async controlPTZ(id: string, _cmd: PtzCommand) { this.find(id); return { simulated: true }; }

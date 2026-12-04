@@ -1,6 +1,6 @@
 # NDASI Security
 
-Erste klickbare **Demo** (Next.js). Alle Daten sind fiktiv, die Kamerabilder werden im Browser erzeugt.
+Erste klickbare **Demo** (Next.js). Alle Daten sind fiktiv, die Kameravideos sind frei lizenzierte Beispielaufnahmen (CC BY 4.0, siehe public/demo/ATTRIBUTION.md).
 
 - `/` Startseite (FR/DE/EN), `/demo` Demo mit Rollenwechsel
 - `npm install && npm run dev`, Tests: `npm test`

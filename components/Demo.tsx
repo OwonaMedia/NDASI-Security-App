@@ -6,6 +6,7 @@ import { createDemoData } from "../lib/demo-seed";
 import { canAccessCamera, toPublicCamera, visibleCameras, visibleEvents } from "../lib/authz";
 import { addCamera, addSite, canManageSites } from "../lib/demo-actions";
 import { EXAMPLE_PLANS } from "../lib/plans";
+import { videoSrc } from "../lib/media";
 import type { Camera, DemoData, Role } from "../lib/types";
 
 type Mode = "off" | "continuous" | "motion";
@@ -82,7 +83,7 @@ export default function Demo() {
           <div className="row">{select(site, setSite, "sites", sites.map((s) => [s.id, s.name]))}<input placeholder={t("search")} aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} />
             <button onClick={() => setGrid(!grid)}>{t(grid ? "single" : "grid")}</button></div>
           <div className={grid ? "grid wide" : "stack"}>{filtered.map((c) => <button className="card tile" data-cam={c.id} key={c.id} onClick={() => setOpenId(c.id)}>
-            <Feed seed={c.id} offline={c.status === "OFFLINE"} label={c.name} /><span>{c.name}</span><small className={c.status}>● {t(c.status === "ONLINE" ? "online" : "offline")}</small></button>)}</div>
+            <Feed cameraId={c.id} offline={c.status === "OFFLINE"} label={c.name} /><span>{c.name}</span><small className={c.status}>● {t(c.status === "ONLINE" ? "online" : "offline")}</small></button>)}</div>
           {filtered.length === 0 && <p>{t("none")}</p>}
           {sites.some((s) => canManageSites(user, s.customerId) || user.siteIds?.includes(s.id)) && user.role !== "VIEWER" && <form className="row" onSubmit={submit((n, x) => addCamera(data, user, x, n))}><b>{t("addCam")}</b><input name="name" required maxLength={60} placeholder={t("name")} />
             <select name="target">{sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select><button>{t("add")}</button></form>}</>)}
@@ -94,11 +95,12 @@ export default function Demo() {
         <div className="row">{select(day, setDay, "date", days.map((x) => [x, x]))}{select(recCam, setRecCam, "cameras", cams.map((c) => [c.id, c.name]))}{select(type, setType, "events", ["MOTION", "PERSON", "RECORDING_STARTED"].map((x) => [x, t(x as Key)]))}</div>
         <ul className="list">{recs.length === 0 && <li>{t("none")}</li>}{recs.map((e) => <li key={e.id} className="rec"><span><b>{cam(e.cameraId).name}</b><br /><small>{fmt(e.at)} · {t(e.type)} · DEMO</small></span>
           <span className="row"><button onClick={() => setPlaying(playing === e.id ? null : e.id)}>{t(playing === e.id ? "pause" : "play")}</button><button onClick={() => setState((s) => ({ ...s, deleted: [...s.deleted, e.id] }))}>{t("del")}</button></span>
-          {playing === e.id && <Feed seed={e.cameraId + e.id} label={`${t("rec")} ${fmt(e.at)}`} />}</li>)}</ul></>}
+          {playing === e.id && <><Feed cameraId={e.cameraId} controls label={`${t("rec")} ${fmt(e.at)}`} /><a className="dl" download={`DEMO-${e.id}.mp4`} href={videoSrc(e.cameraId)}>{t("download")}</a></>}</li>)}</ul></>}
       {page === "users" && <ul className="list">{data.users.filter((u) => user.role === "SUPER_ADMIN" || u.customerId === user.customerId).map((u) => <li key={u.id}><span><b>{u.name}</b><br /><small>{t("role")}: {u.role}</small></span><small>{visibleCameras(u, data).length} {t("cameras")}</small></li>)}</ul>}
       {page === "customers" && <ul className="list">{data.customers.map((c) => <li key={c.id}><b>{c.name}</b><small>{data.sites.filter((s) => s.customerId === c.id).length} {t("sites")} · {data.cameras.filter((x) => x.customerId === c.id).length} {t("cameras")}</small></li>)}</ul>}
       {page === "plans" && <ul className="list">{EXAMPLE_PLANS.map((p, i) => <li key={p.name}><b>{p.name} (DEMO)</b><label><input type="number" min={0} aria-label={p.name} value={state.prices[i]} onChange={(e) => setState((s) => ({ ...s, prices: s.prices.map((v, j) => j === i ? Math.max(0, Number(e.target.value)) : v) }))} /> FCFA</label></li>)}</ul>}
       {page === "system" && <ul className="list">{["API", "PostgreSQL", "LiveKit", "MediaMTX", "TURN", "Edge Gateway"].map((s) => <li key={s}><b>{s}</b><small>{t("noconf")}</small></li>)}</ul>}
+      <p className="credit">{t("credit")} <a href="https://github.com/intel-iot-devkit/sample-videos">Intel IoT DevKit</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
     </main>
   </div>;
 }
@@ -108,10 +110,13 @@ function Detail({ camera: c, publicIp, site, t, mode, setMode, canEdit, rename, 
   const box = useRef<HTMLDivElement>(null);
   const off = c.status === "OFFLINE";
   const move = (pan: number, tilt: number, z = 0) => setView((v) => ({ pan: v.pan + pan, tilt: v.tilt + tilt, zoom: Math.min(3, Math.max(1, v.zoom + z)) }));
-  const snapshot = () => { const a = document.createElement("a"); a.href = box.current!.querySelector("canvas")!.toDataURL("image/png"); a.download = `DEMO-${c.id}.png`; a.click(); };
+  const snapshot = () => {
+    const v = box.current!.querySelector("video")!; const cv = document.createElement("canvas"); cv.width = v.videoWidth || 640; cv.height = v.videoHeight || 360;
+    const g = cv.getContext("2d")!; g.drawImage(v, 0, 0, cv.width, cv.height); g.fillStyle = "#fff"; g.font = "bold 22px monospace"; g.fillText("DEMO", 12, 30);
+    const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = `DEMO-${c.id}.png`; a.click(); };
   return <>
     <div className="row"><button onClick={back}>← {t("back")}</button><select aria-label={t("cameras")} value={c.id} onChange={(e) => open(e.target.value)}>{others.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
-    <div ref={box} className="player"><Feed seed={c.id} offline={off} label={c.name} {...view} /></div>
+    <div ref={box} className="player"><Feed cameraId={c.id} offline={off} label={c.name} {...view} /></div>
     <div className="row"><button onClick={() => box.current?.requestFullscreen?.()}>{t("full")}</button><button disabled={off} onClick={snapshot}>{t("snapshot")}</button></div>
     {canEdit && <div className="row"><b>{t("ptz")}</b>{([["←", -30, 0, 0], ["→", 30, 0, 0], ["↑", 0, -20, 0], ["↓", 0, 20, 0], ["+", 0, 0, 0.25], ["−", 0, 0, -0.25]] as const).map(([l, x, y, z]) => <button key={l} disabled={off} onClick={() => move(x, y, z)}>{l}</button>)}</div>}
     {canEdit && <div className="row"><label>{t("name")} <input value={c.name} maxLength={60} onChange={(e) => rename(e.target.value)} /></label>
