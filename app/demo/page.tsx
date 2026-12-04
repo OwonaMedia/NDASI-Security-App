@@ -1,2 +1,2 @@
-import Demo from "../../components/Demo";
-export default function Page() { return <Demo />; }
+import Phone from "../../components/Phone";
+export default function Page() { return <Phone />; }

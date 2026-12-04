@@ -2,7 +2,7 @@
 
 Erste klickbare **Demo** (Next.js). Alle Daten sind fiktiv, die Kameravideos sind frei lizenzierte Beispielaufnahmen (CC BY 4.0, siehe public/demo/ATTRIBUTION.md).
 
-- `/` Startseite (FR/DE/EN), `/demo` Demo mit Rollenwechsel
+- `/` Startseite (FR/DE/EN), `/demo` Demo im Smartphone-Rahmen, `/demo/app` ohne Rahmen
 - `npm install && npm run dev`, Tests: `npm test`
 
 ## Wichtige Einschränkungen

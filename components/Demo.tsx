@@ -124,7 +124,7 @@ function Detail({ camera: c, publicIp, site, t, mode, setMode, canEdit, rename, 
   return <>
     <div className="row"><button onClick={back}>← {t("back")}</button><select aria-label={t("cameras")} value={c.id} onChange={(e) => open(e.target.value)}>{others.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
     <div ref={box} className="player"><Feed cameraId={c.id} offline={off} label={c.name} {...view} /></div>
-    <div className="row"><button onClick={() => box.current?.requestFullscreen?.()}>{t("full")}</button><button disabled={off} onClick={snapshot}>{t("snapshot")}</button></div>
+    <div className="row"><button onClick={() => { const el = box.current!; if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); else (el.querySelector("video") as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null)?.webkitEnterFullscreen?.(); }}>{t("full")}</button><button disabled={off} onClick={snapshot}>{t("snapshot")}</button></div>
     {canEdit && <div className="row"><b>{t("ptz")}</b>{([["←", -30, 0, 0], ["→", 30, 0, 0], ["↑", 0, -20, 0], ["↓", 0, 20, 0], ["+", 0, 0, 0.25], ["−", 0, 0, -0.25]] as const).map(([l, x, y, z]) => <button key={l} disabled={off} onClick={() => move(x, y, z)}>{l}</button>)}</div>}
     {canEdit && <div className="row"><label>{t("name")} <input value={c.name} maxLength={60} onChange={(e) => rename(e.target.value)} /></label>
       <label>{t("rec")} <select value={mode} onChange={(e) => setMode(e.target.value as Mode)}>{(["off", "continuous", "motion"] as const).map((m) => <option key={m} value={m}>{t(m)}</option>)}</select></label></div>}
