@@ -14,4 +14,5 @@ select option{color:#000;background:#fff}button{cursor:pointer}button:disabled{o
 .player:fullscreen{display:flex;align-items:center;background:#000}.player:fullscreen .feed{border-radius:0}.ONLINE{color:#3ddc97}.OFFLINE{color:#ff7b72}
 .list{list-style:none;padding:0}.list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #8883}.rec .feed{position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;color:#fff}.feed video{width:100%;height:100%;object-fit:cover;transition:transform .3s}.badge,.caption{position:absolute;left:8px;font:bold 12px monospace;background:#000a;padding:1px 6px;border-radius:4px;pointer-events:none}.badge{top:8px}.caption{bottom:8px}.rec .caption{display:none}.tile .feed{pointer-events:none}.credit{font-size:12px;opacity:.7}
 .bars{display:flex;gap:8px;align-items:flex-end;overflow-x:auto}.bars div{flex:1;min-width:34px;text-align:center;display:flex;flex-direction:column}.bars i{background:#0f9f8f;border-radius:4px 4px 0 0}
+a.card{text-decoration:none}
 details{border-bottom:1px solid #8884;padding:10px 0}

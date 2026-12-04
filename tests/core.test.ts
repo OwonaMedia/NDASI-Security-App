@@ -51,3 +51,17 @@ test("creation respects tenant, role and validation", () => {
   assert.throws(() => addCamera(d, user("u-c1"), "s1", "  "), /INVALID_NAME/);
   assert.equal(addCamera(d, user("u-inst"), "s3", "Neuf").cameras.length, 16);
 });
+
+import { createTicket, visibleTickets } from "../lib/support";
+import { clipFor } from "../lib/media";
+import { existsSync } from "node:fs";
+test("support tickets are tenant-isolated", () => {
+  const all = [createTicket(user("u-c1"), "Aide")];
+  assert.equal(visibleTickets(user("u-c2"), all).length, 0);
+  assert.equal(visibleTickets(user("u-view"), all).length, 0);
+  assert.equal(visibleTickets(user("u-admin"), all).length, 1);
+  assert.throws(() => createTicket(user("u-view"), "x"), /FORBIDDEN/);
+});
+test("every demo camera has footage and a poster", () => {
+  for (const c of d.cameras) for (const ext of ["mp4", "jpg"]) assert.ok(existsSync(`public/demo/${clipFor(c.id)}.${ext}`));
+});

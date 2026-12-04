@@ -7,18 +7,19 @@ import { canAccessCamera, toPublicCamera, visibleCameras, visibleEvents } from "
 import { addCamera, addSite, canManageSites } from "../lib/demo-actions";
 import { EXAMPLE_PLANS } from "../lib/plans";
 import { videoSrc } from "../lib/media";
+import { createTicket, visibleTickets, type Ticket } from "../lib/support";
 import type { Camera, DemoData, Role } from "../lib/types";
 
 type Mode = "off" | "continuous" | "motion";
-interface State { data: DemoData; modes: Record<string, Mode>; deleted: string[]; prices: number[] }
-const fresh = (): State => ({ data: createDemoData(), modes: {}, deleted: [], prices: EXAMPLE_PLANS.map((p) => p.price) });
+interface State { data: DemoData; modes: Record<string, Mode>; deleted: string[]; prices: number[]; tickets: Ticket[]; subs: Record<string, number>; notify: boolean }
+const fresh = (): State => ({ data: createDemoData(), modes: {}, deleted: [], prices: EXAMPLE_PLANS.map((p) => p.price), tickets: [], subs: { c1: 1, c2: 2, c3: 0 }, notify: true });
 const STORE = "ndasi-demo-v1";
 const NAV: Record<Role, Key[]> = {
-  CUSTOMER: ["dashboard", "cameras", "sites", "events", "recordings", "users"],
+  CUSTOMER: ["dashboard", "cameras", "sites", "events", "recordings", "users", "notifications", "subscription", "settings", "support"],
   VIEWER: ["dashboard", "cameras", "events"],
   INSTALLER: ["cameras", "sites", "events"],
-  ADMIN: ["dashboard", "customers", "cameras", "sites", "events", "plans", "system"],
-  SUPER_ADMIN: ["dashboard", "customers", "cameras", "sites", "events", "recordings", "users", "plans", "system"],
+  ADMIN: ["dashboard", "customers", "cameras", "sites", "events", "plans", "support", "system"],
+  SUPER_ADMIN: ["dashboard", "customers", "cameras", "sites", "events", "recordings", "users", "plans", "support", "system"],
 };
 
 export default function Demo() {
@@ -31,7 +32,7 @@ export default function Demo() {
   const [site, setSite] = useState(""); const [q, setQ] = useState(""); const [grid, setGrid] = useState(true);
   const [type, setType] = useState(""); const [day, setDay] = useState(""); const [recCam, setRecCam] = useState("");
   const [playing, setPlaying] = useState<string | null>(null);
-  useEffect(() => { try { const s = localStorage.getItem(STORE); if (s) setState(JSON.parse(s)); } catch {} setLoaded(true); }, []);
+  useEffect(() => { try { const s = localStorage.getItem(STORE); if (s) setState({ ...fresh(), ...JSON.parse(s) }); } catch {} setLoaded(true); }, []);
   useEffect(() => { if (loaded) try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} }, [state, loaded]);
 
   const { data } = state;
@@ -97,6 +98,12 @@ export default function Demo() {
           <span className="row"><button onClick={() => setPlaying(playing === e.id ? null : e.id)}>{t(playing === e.id ? "pause" : "play")}</button><button onClick={() => setState((s) => ({ ...s, deleted: [...s.deleted, e.id] }))}>{t("del")}</button></span>
           {playing === e.id && <><Feed cameraId={e.cameraId} controls label={`${t("rec")} ${fmt(e.at)}`} /><a className="dl" download={`DEMO-${e.id}.mp4`} href={videoSrc(e.cameraId)}>{t("download")}</a></>}</li>)}</ul></>}
       {page === "users" && <ul className="list">{data.users.filter((u) => user.role === "SUPER_ADMIN" || u.customerId === user.customerId).map((u) => <li key={u.id}><span><b>{u.name}</b><br /><small>{t("role")}: {u.role}</small></span><small>{visibleCameras(u, data).length} {t("cameras")}</small></li>)}</ul>}
+      {page === "notifications" && (state.notify ? eventList(events.filter((e) => !e.acknowledged), true) : <p>{t("notifyOff")}</p>)}
+      {page === "subscription" && user.customerId && <><div className="grid">{EXAMPLE_PLANS.map((p, i) => { const used = data.cameras.filter((c) => c.customerId === user.customerId).length; const current = state.subs[user.customerId!] === i; const tooSmall = p.max > 0 && used > p.max;
+        return <div className="card" key={p.name}><h3>{p.name}</h3><p>{state.prices[i] ? `${state.prices[i]!.toLocaleString("fr-FR")} FCFA` : t("custom")}</p><button aria-pressed={current} disabled={tooSmall} onClick={() => setState((s) => ({ ...s, subs: { ...s.subs, [user.customerId!]: i } }))}>{t(current ? "current" : tooSmall ? "tooSmall" : "choose")}</button></div>; })}</div><p><small>{t("noPayment")}</small></p></>}
+      {page === "settings" && <><label><input type="checkbox" checked={state.notify} onChange={(e) => setState((s) => ({ ...s, notify: e.target.checked }))} /> {t("notifications")}</label><div className="row"><LangSwitch lang={lang} setLang={setLang} /></div></>}
+      {page === "support" && <><p><small>{t("noSend")}</small></p><ul className="list">{visibleTickets(user, state.tickets).length === 0 && <li>{t("none")}</li>}{visibleTickets(user, state.tickets).map((x) => <li key={x.id}><span><b>{x.text}</b><br /><small>{data.customers.find((c) => c.id === x.customerId)?.name}</small></span>{x.closed ? <small>✓ {t("done")}</small> : <button onClick={() => setState((s) => ({ ...s, tickets: s.tickets.map((y) => y.id === x.id ? { ...y, closed: true } : y) }))}>{t("ack")}</button>}</li>)}</ul>
+        {user.role === "CUSTOMER" && <form className="row" onSubmit={(ev) => { ev.preventDefault(); const f = ev.currentTarget; try { const n = createTicket(user, String(new FormData(f).get("text"))); setState((s) => ({ ...s, tickets: [...s.tickets, n] })); f.reset(); } catch (e) { alert((e as Error).message); } }}><input name="text" required maxLength={500} placeholder={t("support")} /><button>{t("add")}</button></form>}</>}
       {page === "customers" && <ul className="list">{data.customers.map((c) => <li key={c.id}><b>{c.name}</b><small>{data.sites.filter((s) => s.customerId === c.id).length} {t("sites")} · {data.cameras.filter((x) => x.customerId === c.id).length} {t("cameras")}</small></li>)}</ul>}
       {page === "plans" && <ul className="list">{EXAMPLE_PLANS.map((p, i) => <li key={p.name}><b>{p.name} (DEMO)</b><label><input type="number" min={0} aria-label={p.name} value={state.prices[i]} onChange={(e) => setState((s) => ({ ...s, prices: s.prices.map((v, j) => j === i ? Math.max(0, Number(e.target.value)) : v) }))} /> FCFA</label></li>)}</ul>}
       {page === "system" && <ul className="list">{["API", "PostgreSQL", "LiveKit", "MediaMTX", "TURN", "Edge Gateway"].map((s) => <li key={s}><b>{s}</b><small>{t("noconf")}</small></li>)}</ul>}

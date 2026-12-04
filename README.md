@@ -11,6 +11,5 @@ Erste klickbare **Demo** (Next.js). Alle Daten sind fiktiv, die Kameravideos sin
 - Styling mit einfachem CSS statt Tailwind/shadcn.
 
 ## Offen
-Produktseiten, Kontakt, restliche Portal- und Adminbereiche (Benachrichtigungen, Abonnement, Einstellungen, Support, Inventar, Rechnungen, Installationen),
-Download von Aufzeichnungen, Speicherverbrauch, Benutzereinladungen, Prisma/PostgreSQL, Authentifizierung, API, Audit-Logs,
+Kontakt, restliche Adminbereiche (Inventar, Rechnungen, Installationen, Medienserver, Einstellungen), Speicherverbrauch, Benutzereinladungen, Prisma/PostgreSQL, Authentifizierung, API, Audit-Logs,
 LiveKit-/MediaMTX-/Recording-Adapter, Edge Gateway, `/deployment/contabo`, Dokumentation unter `/docs`.
