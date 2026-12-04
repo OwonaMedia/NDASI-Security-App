@@ -1,0 +1,53 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createDemoData } from "../lib/demo-seed";
+import { canAccessCamera, toPublicCamera, visibleCameras, visibleEvents } from "../lib/authz";
+import { MockCameraProvider } from "../providers/camera-provider";
+
+const d = createDemoData();
+const user = (id: string) => d.users.find((u) => u.id === id)!;
+
+test("seed meets minimum size", () => {
+  assert.deepEqual([d.customers.length, d.sites.length, d.cameras.length], [3, 5, 15]);
+  assert.ok(d.events.length >= 30);
+  assert.ok(d.cameras.some((c) => c.status === "OFFLINE"));
+});
+test("tenant isolation for cameras and events", () => {
+  for (const id of ["u-c1", "u-c2"]) {
+    const u = user(id);
+    assert.ok(visibleCameras(u, d).every((c) => c.customerId === u.customerId));
+    const own = new Set(visibleCameras(u, d).map((c) => c.id));
+    assert.ok(visibleEvents(u, d).every((e) => own.has(e.cameraId)));
+  }
+});
+test("viewer sees only granted cameras, no admin actions, no IP", () => {
+  const v = user("u-view");
+  assert.deepEqual(visibleCameras(v, d).map((c) => c.id), ["cam1", "cam2"]);
+  assert.equal(canAccessCamera(v, d.cameras[0]!, "configure"), false);
+  assert.equal(canAccessCamera(v, d.cameras[0]!, "recordings"), false);
+  assert.equal("ip" in toPublicCamera(v, d.cameras[0]!), false);
+});
+test("installer limited to assigned sites, no recordings", () => {
+  const i = user("u-inst");
+  assert.ok(visibleCameras(i, d).every((c) => ["s3", "s5"].includes(c.siteId)));
+  assert.equal(canAccessCamera(i, visibleCameras(i, d)[0]!, "recordings"), false);
+});
+test("foreign camera is rejected", () => {
+  assert.throws(() => toPublicCamera(user("u-c2"), d.cameras[0]!), /FORBIDDEN/);
+});
+test("mock provider is labelled demo and refuses offline streams", async () => {
+  const p = new MockCameraProvider(d);
+  assert.equal((await p.getStream("cam1")).kind, "demo");
+  await assert.rejects(p.getStream(d.cameras.find((c) => c.status === "OFFLINE")!.id), /CAMERA_OFFLINE/);
+  assert.deepEqual(await p.controlPTZ("cam1", "left"), { simulated: true });
+});
+
+import { addCamera, addSite } from "../lib/demo-actions";
+test("creation respects tenant, role and validation", () => {
+  assert.equal(addSite(d, user("u-c1"), "c1", "Bureau").sites.length, 6);
+  assert.throws(() => addSite(d, user("u-c1"), "c2", "X"), /FORBIDDEN/);
+  assert.throws(() => addCamera(d, user("u-view"), "s1", "X"), /FORBIDDEN/);
+  assert.throws(() => addCamera(d, user("u-c2"), "s1", "X"), /FORBIDDEN/);
+  assert.throws(() => addCamera(d, user("u-c1"), "s1", "  "), /INVALID_NAME/);
+  assert.equal(addCamera(d, user("u-inst"), "s3", "Neuf").cameras.length, 16);
+});

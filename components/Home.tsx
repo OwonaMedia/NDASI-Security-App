@@ -1,0 +1,17 @@
+"use client";
+import Feed from "./Feed";
+import { LangSwitch, useLang } from "./i18n";
+import { EXAMPLE_PLANS } from "../lib/plans";
+export default function Home() {
+  const { lang, setLang, t } = useLang();
+  return <div className="light">
+    <header className="bar"><b>NDASI Security</b><LangSwitch lang={lang} setLang={setLang} /></header>
+    <main>
+      <section className="hero"><div><h1>{t("slogan")}</h1><p>{t("intro")}</p><a className="cta" href="/demo">{t("openDemo")}</a></div>
+        <Feed seed="hero" label="Yaoundé Centre" /></section>
+      <h2>{t("features")}</h2><div className="grid">{(["f1", "f2", "f3", "f4"] as const).map((k) => <div className="card" key={k}>{t(k)}</div>)}</div>
+      <h2>{t("pricing")}</h2><div className="grid">{EXAMPLE_PLANS.map((p) => <div className="card" key={p.name}><h3>{p.name}</h3><p>{p.max ? `${t("upTo")} ${p.max} ${t("cameras").toLowerCase()}` : t("custom")}</p><b>{p.price ? `${p.price.toLocaleString("fr-FR")} FCFA / ${t("month")}` : t("custom")}</b></div>)}</div>
+      <h2>{t("faq")}</h2><details><summary>{t("q1")}</summary><p>{t("a1")}</p></details><details><summary>{t("q2")}</summary><p>{t("a2")}</p></details>
+    </main>
+  </div>;
+}
