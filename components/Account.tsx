@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Feed from "./Feed";
+import Wall from "./Wall";
+import type { Layout } from "../lib/wall";
 import { Brand } from "./Icon";
 import { LangSwitch, useLang } from "./i18n";
 
@@ -12,7 +14,7 @@ export default function Account() {
   const { lang, setLang, trFor } = useLang(); const L = trFor(lang);
   const [me, setMe] = useState<Me | null>(null);
   const [state, setState] = useState<"loading" | "off" | "auth" | "in">("loading");
-  const [login, setLogin] = useState(false); const [msg, setMsg] = useState(""); const [link, setLink] = useState(""); const [invite, setInvite] = useState("");
+  const [login, setLogin] = useState(false); const [layout, setLayout] = useState<Layout>("4"); const [msg, setMsg] = useState(""); const [link, setLink] = useState(""); const [invite, setInvite] = useState("");
   const call = async (path: string, body?: unknown) => {
     const r = await fetch(`/api/${path}`, body === undefined ? undefined : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     return { status: r.status, data: await r.json().catch(() => ({ error: "SERVER_ERROR" })) };
@@ -55,7 +57,7 @@ export default function Account() {
         {me.shared.length > 0 && <><h3>{L("Partagées avec moi", "Für mich freigegeben", "Shared with me")}</h3><div className="grid wide">{me.shared.map((c) => tile(c, <div className="row"><small>{c.recordings ? L("Direct + enregistrements", "Live + Aufzeichnungen", "Live + recordings") : L("Direct seulement", "Nur Live", "Live only")}</small><button onClick={() => send("shares/leave", { cameraId: c.id })}>{L("Retirer", "Entfernen", "Remove")}</button></div>))}</div></>}
         {me.organization && <>
           <h3>{me.organization}: {L("mes caméras", "meine Kameras", "my cameras")}</h3>
-          <div className="grid wide">{me.cameras.map((c) => tile(c, null))}</div>
+          <Wall lang={lang} layout={layout} setLayout={setLayout} cameras={me.cameras.map((c) => ({ id: c.id, feed: clip(c.id), name: c.name }))} />
           <form className="stack card" data-form="site" onSubmit={form((f) => send("sites", { name: f.get("name") }))}><b>{L("Ajouter un site", "Standort hinzufügen", "Add site")}</b><input name="name" required maxLength={60} placeholder="Yaoundé Centre" /><button>{L("Ajouter", "Hinzufügen", "Add")}</button></form>
           {me.sites.length > 0 && <form className="stack card" data-form="camera" onSubmit={form((f) => send("cameras", { siteId: f.get("site"), name: f.get("name") }))}><b>{L("Ajouter une caméra (exemple)", "Kamera anlegen (Beispielbild)", "Add camera (sample footage)")}</b><select name="site">{me.sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select><input name="name" required maxLength={60} placeholder={L("Entrée", "Eingang", "Entrance")} /><button>{L("Ajouter", "Hinzufügen", "Add")}</button></form>}
           {me.cameras.length > 0 && <form className="stack card" data-form="invite" onSubmit={form(async (f) => { const r = await send("invitations", { cameraIds: f.getAll("cam"), recordings: f.get("rec") === "on" }); if (r) setLink(`${location.origin}/compte/app#invite=${r.invite}`); return r; })}>

@@ -87,3 +87,12 @@ test("invitations stay inside the tenant and respect recording rights", () => {
   assert.throws(() => shareCamera(next, owner, p.id, "cam7", true), /FORBIDDEN/);
   assert.throws(() => shareCamera(next, user("u-view"), p.id, "cam2", true), /FORBIDDEN/);
 });
+
+import { paginate } from "../lib/wall";
+test("camera wall paging", () => {
+  const six = [1, 2, 3, 4, 5, 6];
+  assert.deepEqual(paginate(six, "4", 1), { pages: 2, page: 1, items: [5, 6] });
+  assert.equal(paginate(six, "list", 3).items.length, 6);
+  assert.equal(paginate(six, "1", 99).page, 5);
+  assert.equal(paginate([], "9", 0).pages, 1);
+});

@@ -8,6 +8,8 @@ import { addCamera, addSite, canManageSites } from "../lib/demo-actions";
 import { EXAMPLE_PLANS } from "../lib/plans";
 import { posterSrc, videoSrc } from "../lib/media";
 import Register from "./Register";
+import Wall from "./Wall";
+import type { Layout } from "../lib/wall";
 import Icon, { Brand } from "./Icon";
 import Wizard from "./Wizard";
 import Operations, { type LogEntry } from "./Operations";
@@ -17,8 +19,8 @@ import { createTicket, visibleTickets, type Ticket } from "../lib/support";
 import type { Camera, DemoData } from "../lib/types";
 
 type Mode = "off" | "continuous" | "motion";
-interface State { data: DemoData; modes: Record<string, Mode>; deleted: string[]; prices: number[]; tickets: Ticket[]; subs: Record<string, number>; notify: boolean; configs: Record<string, CamConfig>; siteModes: Record<string, SiteMode>; log: LogEntry[]; session: string | null }
-const fresh = (): State => ({ data: createDemoData(), modes: {}, deleted: [], prices: EXAMPLE_PLANS.map((p) => p.price), tickets: [], subs: { c1: 1, c2: 2, c3: 0 }, notify: true, configs: {}, siteModes: {}, log: [], session: null });
+interface State { data: DemoData; modes: Record<string, Mode>; deleted: string[]; prices: number[]; tickets: Ticket[]; subs: Record<string, number>; notify: boolean; configs: Record<string, CamConfig>; siteModes: Record<string, SiteMode>; log: LogEntry[]; session: string | null; layout: Layout }
+const fresh = (): State => ({ data: createDemoData(), modes: {}, deleted: [], prices: EXAMPLE_PLANS.map((p) => p.price), tickets: [], subs: { c1: 1, c2: 2, c3: 0 }, notify: true, configs: {}, siteModes: {}, log: [], session: null, layout: "4" });
 const STORE = "ndasi-demo-v2";
 // The public demo only offers user accounts; there is no admin area.
 const NAV: Record<"CUSTOMER" | "VIEWER", Key[]> = {
@@ -33,7 +35,7 @@ export default function Demo() {
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<Key>("dashboard");
   const [openId, setOpenId] = useState<string | null>(null);
-  const [site, setSite] = useState(""); const [q, setQ] = useState(""); const [grid, setGrid] = useState(true);
+  const [site, setSite] = useState(""); const [q, setQ] = useState("");
   const [type, setType] = useState(""); const [day, setDay] = useState(""); const [recCam, setRecCam] = useState("");
   const [playing, setPlaying] = useState<string | null>(null);
   useEffect(() => { try { const s = localStorage.getItem(STORE); if (s) setState({ ...fresh(), ...JSON.parse(s) }); } catch {} setLoaded(true); }, []);
@@ -102,10 +104,10 @@ export default function Demo() {
               {data.users.filter((u) => u.role === "VIEWER" && u.customerId === user.customerId).map((u) => <label className="check" key={u.id}><input type="checkbox" data-share={u.name} checked={!!u.cameraIds?.includes(openId)} onChange={(e) => setState((s) => note(`${u.name}: ${e.target.checked ? "+" : "−"} ${cam(openId).name}`)({ ...s, data: shareCamera(s.data, user, u.id, openId, e.target.checked) }))} /> {u.name} <small>{u.recordings ? t("recordings") : L("direct seul", "nur Live", "live only")}</small></label>)}
               <div className="row"><button onClick={() => go("users")}>{L("Inviter quelqu'un", "Person einladen", "Invite someone")}</button></div></section>}{eventList(events.filter((e) => e.cameraId === openId), true)}</Detail>
         : <>
-          <div className="row">{select(site, setSite, "sites", sites.map((s) => [s.id, s.name]))}<input placeholder={t("search")} aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} />
-            <button onClick={() => setGrid(!grid)}>{t(grid ? "single" : "grid")}</button></div>
-          <div className={grid ? "grid wide" : "stack"}>{filtered.map((c) => <button className="card tile" data-cam={c.id} key={c.id} onClick={() => setOpenId(c.id)}>
-            <Feed cameraId={c.id} offline={c.status === "OFFLINE"} label={c.name} /><span>{c.name}</span><small className={c.status}>{t(c.status === "ONLINE" ? "online" : "offline")}</small></button>)}</div>
+          <div className="row filters">{select(site, setSite, "sites", sites.map((s) => [s.id, s.name]))}<input placeholder={t("search")} aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+          <Wall key={site + q + userId} lang={lang} layout={state.layout} setLayout={(layout) => setState((st) => ({ ...st, layout }))} open={setOpenId}
+            cameras={filtered.map((c) => ({ id: c.id, feed: c.id, name: c.name, offline: c.status === "OFFLINE", status: t(c.status === "ONLINE" ? "online" : "offline") }))} />
           {filtered.length === 0 && <p>{t("none")}</p>}
           {user.role !== "VIEWER" && <form className="row" onSubmit={submit((n, x) => addCamera(data, user, x, n))}><b>{t("addCam")}</b><input name="name" required maxLength={60} placeholder={t("name")} />
             <select name="target">{sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select><button>{t("add")}</button></form>}</>)}

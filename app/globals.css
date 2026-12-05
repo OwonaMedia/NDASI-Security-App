@@ -55,3 +55,17 @@ details{background:var(--surface);border:1px solid var(--line);border-radius:14p
 .screen iframe{flex:1;width:100%;border:0;background:var(--bg)}
 .homebar{height:24px;flex:none;position:relative;background:var(--surface)}.homebar::after{content:"";position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* camera wall */
+.layouts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.layouts button{display:grid;place-items:center;padding:6px}
+.cells{display:grid;gap:3px}.cells.llist{gap:12px}
+.cells:not(.llist){background:#000;padding:3px;border-radius:14px;touch-action:pan-y}
+.cells.l4{grid-template-columns:1fr 1fr}.cells.l6,.cells.l9{grid-template-columns:repeat(3,1fr)}.cells.l6 .cell:first-child{grid-column:span 2;grid-row:span 2}
+.cell{padding:0;min-height:0;min-width:0;border:2px solid transparent;border-radius:8px;background:#000;overflow:hidden;box-shadow:none!important}
+.cell[aria-pressed=true]{border-color:var(--sun);background:#000}.cell .feed{border-radius:0;height:100%;pointer-events:none}
+.cells:not(.llist):not(.l1) .cell .feed{aspect-ratio:4/3}.cells.l6 .cell:first-child .feed{aspect-ratio:auto}
+.cells.l6 .cell:not(:first-child) .caption,.cells.l9 .caption,.cells.l6 .cell:not(:first-child) .badge,.cells.l9 .badge{display:none}.cell .caption,.cell .badge{font-size:10px;left:4px}.cell .caption{bottom:4px;max-width:calc(100% - 8px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cell .badge{top:4px}
+.cell.empty{display:grid;place-items:center;color:#667;font-size:24px;aspect-ratio:4/3}.cells.l1 .cell.empty{aspect-ratio:16/9}
+.wall.large{position:fixed;inset:0;z-index:20;background:var(--bg);padding:10px;overflow:auto;display:flex;flex-direction:column;justify-content:center}
+.wall.large.turned{inset:auto;top:0;left:100vw;width:100vh;height:100vw;transform-origin:top left;transform:rotate(90deg);display:grid;grid-template-columns:auto minmax(180px,240px);gap:6px 12px;justify-content:center;align-content:center}
+.wall.large.turned .layouts{display:none}.wall.large.turned .cells{grid-column:1;grid-row:1/3;align-self:center;width:min(calc((100vw - 34px)*1.33),calc(100vh - 220px))}.wall.large.turned .cells~.row{grid-column:2;margin:0;align-self:end}.wall.large.turned .cells~.row:last-child{align-self:start;flex-direction:column;align-items:stretch}.wall.large.turned .row .row{margin:0;justify-content:center}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}.filters label{display:flex;gap:6px;align-items:center;min-width:0}.filters select,.filters input{width:100%;min-width:0}
