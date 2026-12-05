@@ -3,19 +3,19 @@ import type { Camera, CameraEvent, DemoData, EventType, Site, User } from "./typ
 // Fictitious DEMO data only. IPs come from the documentation range 192.0.2.0/24.
 export function createDemoData(): DemoData {
   const customers = [
-    { id: "c1", name: "Demo Boutique Mfoundi" },
-    { id: "c2", name: "Demo Logistique Wouri" },
-    { id: "c3", name: "Demo Résidence Atlantique" },
+    { id: "c1", name: "Demo Mfoundi Shop" },
+    { id: "c2", name: "Demo Wouri Logistics" },
+    { id: "c3", name: "Demo Atlantic Residence" },
   ];
   const sites: Site[] = [
     { id: "s1", customerId: "c1", name: "Yaoundé Centre" },
     { id: "s2", customerId: "c1", name: "Mvan" },
     { id: "s3", customerId: "c2", name: "Douala Akwa" },
-    { id: "s4", customerId: "c2", name: "Entrepôt Douala Bonabéri" },
+    { id: "s4", customerId: "c2", name: "Douala Bonabéri Warehouse" },
     { id: "s5", customerId: "c3", name: "Limbe" },
   ];
   const models = [["Hikvision", "DS-2CD2043"], ["Dahua", "IPC-HFW2431"], ["Reolink", "RLC-810A"], ["Uniview", "IPC2124"], ["Axis", "M2036-LE"]];
-  const spots = ["Entrée", "Caisse", "Parking"];
+  const spots = ["Entrance", "Counter", "Parking"];
   const cameras: Camera[] = sites.flatMap((site, s) => spots.map((spot, i) => {
     const n = s * 3 + i;
     const [manufacturer, model] = models[n % models.length]!;
@@ -34,11 +34,11 @@ export function createDemoData(): DemoData {
   const users: User[] = [
     { id: "u-super", name: "Demo Super Admin", role: "SUPER_ADMIN" },
     { id: "u-admin", name: "Demo Admin", role: "ADMIN" },
-    { id: "u-c1", name: "Demo Propriétaire", role: "CUSTOMER", customerId: "c1" },
-    { id: "u-c2", name: "Demo Gérant", role: "CUSTOMER", customerId: "c2" },
-    { id: "u-c3", name: "Demo Résidente", role: "CUSTOMER", customerId: "c3" },
-    { id: "u-view", name: "Demo Agent de sécurité", role: "VIEWER", customerId: "c1", cameraIds: ["cam1", "cam2"] },
-    { id: "u-inst", name: "Demo Installateur", role: "INSTALLER", siteIds: ["s3", "s5"] },
+    { id: "u-c1", name: "Demo Owner", role: "CUSTOMER", customerId: "c1" },
+    { id: "u-c2", name: "Demo Manager", role: "CUSTOMER", customerId: "c2" },
+    { id: "u-c3", name: "Demo Resident", role: "CUSTOMER", customerId: "c3" },
+    { id: "u-view", name: "Demo Security Guard", role: "VIEWER", customerId: "c1", cameraIds: ["cam1", "cam2"] },
+    { id: "u-inst", name: "Demo Installer", role: "INSTALLER", siteIds: ["s3", "s5"] },
   ];
   return { customers, sites, users, cameras, events };
 }
