@@ -8,6 +8,7 @@ import { addCamera, addSite, canManageSites } from "../lib/demo-actions";
 import { EXAMPLE_PLANS } from "../lib/plans";
 import { posterSrc, videoSrc } from "../lib/media";
 import Register from "./Register";
+import Icon, { Brand } from "./Icon";
 import Wizard from "./Wizard";
 import Operations, { type LogEntry } from "./Operations";
 import CameraSettings, { DEFAULT_CONFIG, type CamConfig } from "./CameraSettings";
@@ -21,8 +22,8 @@ const fresh = (): State => ({ data: createDemoData(), modes: {}, deleted: [], pr
 const STORE = "ndasi-demo-v2";
 // The public demo only offers user accounts; there is no admin area.
 const NAV: Record<"CUSTOMER" | "VIEWER", Key[]> = {
-  CUSTOMER: ["dashboard", "cameras", "install", "operations", "events", "recordings", "sites", "users", "notifications", "subscription", "settings", "support"],
-  VIEWER: ["dashboard", "cameras", "events", "recordings", "settings"],
+  CUSTOMER: ["dashboard", "cameras", "install", "operations", "events", "recordings", "sites", "users", "notifications", "subscription", "settings", "support", "more"],
+  VIEWER: ["dashboard", "cameras", "events", "recordings", "settings", "more"],
 };
 
 export default function Demo() {
@@ -48,6 +49,9 @@ export default function Demo() {
   const siteName = (id: string) => data.sites.find((s) => s.id === id)?.name ?? "";
   const cam = (id: string) => data.cameras.find((c) => c.id === id)!;
   const fmt = (iso: string) => new Date(iso).toLocaleString(lang, { timeZone: "Africa/Douala", dateStyle: "short", timeStyle: "short" });
+  const mayRecord = user.role !== "VIEWER" || !!user.recordings;
+  // At most five tabs; live content first, everything else under "more".
+  const tabs = (["dashboard", "cameras", "recordings", "events", "more"] as Key[]).filter((k) => k !== "recordings" || mayRecord);
   const page = nav.includes(tab) && (tab !== "recordings" || user.role !== "VIEWER" || user.recordings) ? tab : "dashboard";
   const go = (k: Key) => { setTab(k); setOpenId(null); setPlaying(null); };
   const switchUser = (id: string | null) => { setState((s) => ({ ...s, session: id })); setSite(""); setQ(""); setType(""); setDay(""); setRecCam(""); go("dashboard"); };
@@ -74,16 +78,16 @@ export default function Demo() {
 
   return <div className="dark">
     <p className="notice">{t("notice")}</p>
-    <header className="bar"><a href="/"><b>NDASI Security</b></a>
-      <span><b>{user.name}</b><br /><small>{data.customers.find((c) => c.id === user.customerId)?.name} · {user.role === "VIEWER" ? L("Invité", "Eingeladen", "Invited") : L("Propriétaire", "Inhaber", "Owner")}</small></span>
-      <LangSwitch lang={lang} setLang={setLang} />
-      <button data-logout onClick={() => switchUser(null)}>{L("Se déconnecter", "Abmelden", "Log out")}</button>
-      <button data-reset onClick={() => { setState(fresh()); go("dashboard"); }}>{t("reset")}</button></header>
-    <nav className="row">{nav.filter((k) => k !== "recordings" || user.role !== "VIEWER" || user.recordings).map((k) => <button key={k} data-nav={k} aria-pressed={k === page} onClick={() => go(k)}>{t(k)}</button>)}</nav>
+    <header className="bar"><a className="brand" href="/"><Brand /></a>
+      <button className="avatar" aria-label={t("settings")} onClick={() => go("settings")}>{user.name.slice(0, 1).toUpperCase()}</button></header>
     <main>
-      <h2>{t(page)}</h2>
+      <h2>{page === "more" ? L("Plus", "Mehr", "More") : t(page)}</h2>
+      {page === "more" && <div className="menu">{nav.filter((k) => !tabs.includes(k) && k !== "more").map((k) => <button key={k} data-nav={k} onClick={() => go(k)}><Icon name={k} />{t(k)}</button>)}</div>}
       {page === "dashboard" && <>
-        <div className="grid">{([["total", cams.length], ["online", online], ["offline", cams.length - online], ["open", events.filter((e) => !e.acknowledged).length]] as [Key, number][]).map(([k, v]) => <div className="card" key={k}><small>{t(k)}</small><h3>{v}</h3></div>)}</div>
+        <div className={`status-card${online < cams.length ? " warn" : ""}`}><span className="dot"><Icon name="operations" size={30} /></span><div><h3>{cams.length === 0 ? L("Aucune caméra", "Noch keine Kamera", "No camera yet") : online < cams.length ? `${cams.length - online} ${t("offline").toLowerCase()}` : L("Toutes les caméras sont en ligne", "Alle Kameras sind online", "All cameras are online")}</h3><p>{data.customers.find((c) => c.id === user.customerId)?.name}</p></div></div>
+        {cams.length === 0 && user.role === "CUSTOMER" && <p><button className="primary" onClick={() => go("install")}>{L("Installer une caméra", "Kamera installieren", "Install a camera")}</button></p>}
+        {cams.length > 0 && <div className="grid wide">{cams.slice(0, 2).map((c) => <button className="card tile" key={c.id} onClick={() => { go("cameras"); setOpenId(c.id); }}><Feed cameraId={c.id} offline={c.status === "OFFLINE"} label={c.name} /><span>{c.name}</span><small className={c.status}>{t(c.status === "ONLINE" ? "online" : "offline")}</small></button>)}</div>}
+        <div className="grid">{([["total", cams.length], ["online", online], ["offline", cams.length - online], ["open", events.filter((e) => !e.acknowledged).length]] as [Key, number][]).map(([k, v]) => <div className="card stat" key={k}><small>{t(k)}</small><h3>{v}</h3></div>)}</div>
         <h3>{t("perDay")}</h3>{bars(days.map((x) => [x.slice(5), events.filter((e) => e.at.startsWith(x)).length]))}
         <h3>{t("latest")}</h3>{eventList(events.slice(0, 5), false)}</>}
       {page === "install" && <Wizard key={userId} lang={lang} sites={data.sites.filter((s) => s.customerId === user.customerId)} finish={(siteId, name) => { const next = addCamera(data, user, siteId, name); setState((s) => note(`${t("addCam")}: ${name}`)({ ...s, data: next })); go("cameras"); }} />}
@@ -101,7 +105,7 @@ export default function Demo() {
           <div className="row">{select(site, setSite, "sites", sites.map((s) => [s.id, s.name]))}<input placeholder={t("search")} aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} />
             <button onClick={() => setGrid(!grid)}>{t(grid ? "single" : "grid")}</button></div>
           <div className={grid ? "grid wide" : "stack"}>{filtered.map((c) => <button className="card tile" data-cam={c.id} key={c.id} onClick={() => setOpenId(c.id)}>
-            <Feed cameraId={c.id} offline={c.status === "OFFLINE"} label={c.name} /><span>{c.name}</span><small className={c.status}>● {t(c.status === "ONLINE" ? "online" : "offline")}</small></button>)}</div>
+            <Feed cameraId={c.id} offline={c.status === "OFFLINE"} label={c.name} /><span>{c.name}</span><small className={c.status}>{t(c.status === "ONLINE" ? "online" : "offline")}</small></button>)}</div>
           {filtered.length === 0 && <p>{t("none")}</p>}
           {user.role !== "VIEWER" && <form className="row" onSubmit={submit((n, x) => addCamera(data, user, x, n))}><b>{t("addCam")}</b><input name="name" required maxLength={60} placeholder={t("name")} />
             <select name="target">{sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select><button>{t("add")}</button></form>}</>)}
@@ -127,11 +131,14 @@ export default function Demo() {
       {page === "notifications" && (state.notify ? eventList(events.filter((e) => !e.acknowledged), true) : <p>{t("notifyOff")}</p>)}
       {page === "subscription" && user.customerId && <><div className="grid">{EXAMPLE_PLANS.map((p, i) => { const used = data.cameras.filter((c) => c.customerId === user.customerId).length; const current = state.subs[user.customerId!] === i; const tooSmall = p.max > 0 && used > p.max;
         return <div className="card" key={p.name}><h3>{p.name}</h3><p>{state.prices[i] ? `${state.prices[i]!.toLocaleString("fr-FR")} FCFA` : t("custom")}</p><button aria-pressed={current} disabled={tooSmall} onClick={() => setState((s) => ({ ...s, subs: { ...s.subs, [user.customerId!]: i } }))}>{t(current ? "current" : tooSmall ? "tooSmall" : "choose")}</button></div>; })}</div><p><small>{t("noPayment")}</small></p></>}
-      {page === "settings" && <>{user.role === "VIEWER" && <p><button onClick={() => { switchUser(data.users.find((u) => u.customerId === user.customerId && u.role === "CUSTOMER")!.id); go("users"); }}>{L("Revenir au propriétaire (démo)", "Zurück zum Inhaber (Demo)", "Back to owner (demo)")}</button></p>}<label><input type="checkbox" checked={state.notify} onChange={(e) => setState((s) => ({ ...s, notify: e.target.checked }))} /> {t("notifications")}</label><div className="row"><LangSwitch lang={lang} setLang={setLang} /></div></>}
+      {page === "settings" && <><div className="card"><b>{user.name}</b><br /><small>{data.customers.find((c) => c.id === user.customerId)?.name} · {user.role === "VIEWER" ? L("Invité", "Eingeladen", "Invited") : L("Propriétaire", "Inhaber", "Owner")}</small>
+        <div className="row"><button data-logout onClick={() => switchUser(null)}>{L("Se déconnecter", "Abmelden", "Log out")}</button><button data-reset onClick={() => { setState(fresh()); go("dashboard"); }}>{t("reset")}</button></div></div>{user.role === "VIEWER" && <p><button onClick={() => { switchUser(data.users.find((u) => u.customerId === user.customerId && u.role === "CUSTOMER")!.id); go("users"); }}>{L("Revenir au propriétaire (démo)", "Zurück zum Inhaber (Demo)", "Back to owner (demo)")}</button></p>}<label className="check"><input type="checkbox" checked={state.notify} onChange={(e) => setState((s) => ({ ...s, notify: e.target.checked }))} /> {t("notifications")}</label><div className="row"><LangSwitch lang={lang} setLang={setLang} /></div></>}
       {page === "support" && <><p><small>{t("noSend")}</small></p><ul className="list">{visibleTickets(user, state.tickets).length === 0 && <li>{t("none")}</li>}{visibleTickets(user, state.tickets).map((x) => <li key={x.id}><span><b>{x.text}</b><br /><small>{data.customers.find((c) => c.id === x.customerId)?.name}</small></span>{x.closed ? <small>✓ {t("done")}</small> : <button onClick={() => setState((s) => ({ ...s, tickets: s.tickets.map((y) => y.id === x.id ? { ...y, closed: true } : y) }))}>{t("ack")}</button>}</li>)}</ul>
         {user.role === "CUSTOMER" && <form className="row" onSubmit={(ev) => { ev.preventDefault(); const f = ev.currentTarget; try { const n = createTicket(user, String(new FormData(f).get("text"))); setState((s) => ({ ...s, tickets: [...s.tickets, n] })); f.reset(); } catch (e) { alert((e as Error).message); } }}><input name="text" required maxLength={500} placeholder={t("support")} /><button>{t("add")}</button></form>}</>}
       <p className="credit">{t("credit")} <a href="https://github.com/intel-iot-devkit/sample-videos">Intel IoT DevKit</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
     </main>
+    <nav className="tabs">{tabs.map((k) => <button key={k} data-nav={k} aria-current={k === page || (k === "more" && !tabs.includes(page)) ? "page" : undefined} onClick={() => go(k)}><Icon name={k} /><span>{k === "more" ? L("Plus", "Mehr", "More") : k === "dashboard" ? L("Accueil", "Start", "Home") : k === "recordings" ? L("Vidéos", "Videos", "Videos") : t(k)}</span>
+      {k === "events" && events.some((e) => !e.acknowledged) && <i className="count">{events.filter((e) => !e.acknowledged).length}</i>}</button>)}</nav>
   </div>;
 }
 

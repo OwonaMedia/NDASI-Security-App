@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Feed from "./Feed";
+import { Brand } from "./Icon";
 import { LangSwitch, useLang } from "./i18n";
 
 interface Cam { id: string; name: string; site: string; owner?: string; recordings?: boolean }
@@ -33,8 +34,8 @@ export default function Account() {
   const accept = async () => { if (await send("invitations/accept", { invite })) { setInvite(""); history.replaceState(null, "", location.pathname); } };
   const tile = (c: Cam, extra: React.ReactNode) => <div className="card" key={c.id} data-camera={c.name}><Feed cameraId={clip(c.id)} label={c.name} /><b>{c.name}</b><br /><small>{c.site}{c.owner ? ` · ${c.owner}` : ""}</small>{extra}</div>;
 
-  return <div className="dark"><p className="notice">{L("Comptes réels. Les images restent des vidéos d'exemple (aucune caméra raccordée).", "Echte Konten. Die Bilder sind weiter Beispielvideos (keine Kamera angeschlossen).", "Real accounts. Footage is still sample video (no camera connected).")}</p>
-    <header className="bar"><b>NDASI Security</b><LangSwitch lang={lang} setLang={setLang} />{state === "in" && <button data-logout onClick={() => send("logout", {})}>{L("Se déconnecter", "Abmelden", "Log out")}</button>}</header>
+  return <div className="dark" style={{ paddingBottom: 24 }}><p className="notice">{L("Comptes réels. Les images restent des vidéos d'exemple (aucune caméra raccordée).", "Echte Konten. Die Bilder sind weiter Beispielvideos (keine Kamera angeschlossen).", "Real accounts. Footage is still sample video (no camera connected).")}</p>
+    <header className="bar"><span className="brand"><Brand /></span><LangSwitch lang={lang} setLang={setLang} />{state === "in" && <button data-logout onClick={() => send("logout", {})}>{L("Se déconnecter", "Abmelden", "Log out")}</button>}</header>
     <main>
       {msg && <p role="alert" className="OFFLINE">{msg}</p>}
       {state === "off" && <div className="card"><h3>{L("NON CONFIGURÉ", "NICHT KONFIGURIERT", "NOT CONFIGURED")}</h3><p>{L("La base de données n'est pas encore reliée.", "Die Datenbank ist noch nicht verbunden oder nicht erreichbar.", "The database is not connected or unreachable.")}</p><a className="cta" href="/demo/app">Demo</a></div>}
