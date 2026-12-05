@@ -65,3 +65,25 @@ test("support tickets are tenant-isolated", () => {
 test("every demo camera has footage and a poster", () => {
   for (const c of d.cameras) for (const ext of ["mp4", "jpg"]) assert.ok(existsSync(`public/demo/${clipFor(c.id)}.${ext}`));
 });
+
+import { inviteUser, register, removeUser, shareCamera } from "../lib/ops";
+test("registration creates an empty, isolated account", () => {
+  const r = register(d, "Ama", "Boutique", "Mvan", 77);
+  const u = r.data.users.find((x) => x.id === r.userId)!;
+  assert.equal(visibleCameras(u, r.data).length, 0);
+  assert.throws(() => register(d, " ", "x", "y"), /INVALID_NAME/);
+});
+test("invitations stay inside the tenant and respect recording rights", () => {
+  const owner = user("u-c1");
+  assert.throws(() => inviteUser(d, owner, "X", ["cam7"], true), /FORBIDDEN/);
+  assert.throws(() => inviteUser(d, user("u-view"), "X", [], true), /FORBIDDEN/);
+  const next = inviteUser(d, owner, "Paul", ["cam1"], true, 5);
+  const p = next.users.at(-1)!;
+  assert.equal(canAccessCamera(p, d.cameras[0]!, "recordings"), true);
+  assert.equal(canAccessCamera(p, d.cameras[0]!, "configure"), false);
+  assert.throws(() => removeUser(next, user("u-c2"), p.id), /FORBIDDEN/);
+  const revoked = shareCamera(next, owner, p.id, "cam1", false);
+  assert.equal(visibleCameras(revoked.users.at(-1)!, revoked).length, 0);
+  assert.throws(() => shareCamera(next, owner, p.id, "cam7", true), /FORBIDDEN/);
+  assert.throws(() => shareCamera(next, user("u-view"), p.id, "cam2", true), /FORBIDDEN/);
+});

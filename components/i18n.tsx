@@ -25,6 +25,7 @@ const d = {
   notifications: ["Notifications", "Benachrichtigungen", "Notifications"], subscription: ["Abonnement", "Abonnement", "Subscription"], settings: ["Paramètres", "Einstellungen", "Settings"], support: ["Assistance", "Support", "Support"],
   notifyOff: ["Notifications désactivées", "Benachrichtigungen deaktiviert", "Notifications disabled"], current: ["Actuel", "Aktuell", "Current"], choose: ["Choisir (démo)", "Wählen (Demo)", "Choose (demo)"], tooSmall: ["Trop de caméras", "Zu viele Kameras", "Too many cameras"],
   noPayment: ["Prix d'exemple. Aucun paiement n'est effectué.", "Beispielpreise. Es erfolgt keine Zahlung.", "Example prices. No payment is made."], noSend: ["Démo : les demandes ne sont pas envoyées.", "Demo: Anfragen werden nicht versendet.", "Demo: requests are not sent."],
+  install: ["Installation", "Installation", "Installation"], operations: ["Exploitation", "Betrieb", "Operations"],
   dashboard: ["Tableau de bord", "Dashboard", "Dashboard"], cameras: ["Caméras", "Kameras", "Cameras"], sites: ["Sites", "Standorte", "Sites"],
   events: ["Événements", "Ereignisse", "Events"], recordings: ["Enregistrements", "Aufzeichnungen", "Recordings"], users: ["Utilisateurs", "Benutzer", "Users"],
   customers: ["Clients", "Kunden", "Customers"], plans: ["Forfaits", "Tarife", "Plans"], system: ["État système", "Systemstatus", "System status"],
@@ -50,7 +51,8 @@ export function useLang() {
   const [lang, setLang] = useState<Lang>("fr");
   useEffect(() => { try { const s = localStorage.getItem("ndasi-lang") as Lang; if (LANGS.includes(s)) setLang(s); } catch {} }, []);
   const change = (l: Lang) => { setLang(l); document.documentElement.lang = l; try { localStorage.setItem("ndasi-lang", l); } catch {} };
-  return { lang, setLang: change, t: (k: Key) => d[k][LANGS.indexOf(lang)]! };
+  const trFor = (l: Lang) => (fr: string, de: string, en: string) => [fr, de, en][LANGS.indexOf(l)]!;
+  return { lang, setLang: change, trFor, t: (k: Key) => d[k][LANGS.indexOf(lang)]! };
 }
 export function LangSwitch({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
   return <div className="row">{LANGS.map((l) => <button key={l} aria-pressed={l === lang} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}</div>;

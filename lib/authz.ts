@@ -8,7 +8,7 @@ export function canAccessCamera(user: User, camera: Camera, action: Action): boo
   if (isStaff(user)) return true;
   switch (user.role) {
     case "CUSTOMER": return !!user.customerId && user.customerId === camera.customerId;
-    case "VIEWER": return action === "view" && user.customerId === camera.customerId && !!user.cameraIds?.includes(camera.id);
+    case "VIEWER": return (action === "view" || (action === "recordings" && !!user.recordings)) && user.customerId === camera.customerId && !!user.cameraIds?.includes(camera.id);
     case "INSTALLER": return action !== "recordings" && !!user.siteIds?.includes(camera.siteId);
     default: return false;
   }

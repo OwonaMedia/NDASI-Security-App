@@ -1,5 +1,5 @@
 export type Role = "SUPER_ADMIN" | "ADMIN" | "CUSTOMER" | "VIEWER" | "INSTALLER";
-export interface User { id: string; name: string; role: Role; customerId?: string; cameraIds?: string[]; siteIds?: string[] }
+export interface User { id: string; name: string; role: Role; customerId?: string; cameraIds?: string[]; recordings?: boolean; siteIds?: string[] }
 export interface Customer { id: string; name: string }
 export interface Site { id: string; customerId: string; name: string }
 export type CameraStatus = "ONLINE" | "OFFLINE";
