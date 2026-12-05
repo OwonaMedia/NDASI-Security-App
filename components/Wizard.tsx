@@ -4,17 +4,19 @@ import Feed from "./Feed";
 import Illustration, { type Scene } from "./Illustration";
 import { useLang, type Lang } from "./i18n";
 import type { Site } from "../lib/types";
+import { newCameraId } from "../lib/sim";
 import { installSteps, type Method, type StepId } from "../lib/install";
 
 /** Guided installation, modelled on the usual flow of consumer camera apps. Everything is simulated. */
-export default function Wizard({ lang, sites, finish }: { lang: Lang; sites: Site[]; finish: (siteId: string, name: string) => void }) {
+export default function Wizard({ lang, sites, finish }: { lang: Lang; sites: Site[]; finish: (siteId: string, name: string, id: string) => void }) {
   const L = useLang().trFor(lang);
   const [i, setI] = useState(0); const [site, setSite] = useState(sites[0]?.id ?? ""); const [method, setMethod] = useState<Method | "">("");
   const [done, setDone] = useState<Record<string, boolean>>({}); const [found, setFound] = useState(""); const [name, setName] = useState(""); const [progress, setProgress] = useState(0);
+  const [stamp] = useState(() => Date.now()); const id = newCameraId(name, stamp);
   const steps = installSteps(method || "qr"); const step = steps[Math.min(i, steps.length - 1)]!;
   useEffect(() => {
     if (step !== "connect") return;
-    setProgress(0); const id = setInterval(() => setProgress((p) => Math.min(100, p + 4)), 90); return () => clearInterval(id);
+    setProgress(0); const timer = setInterval(() => setProgress((p) => Math.min(100, p + 2)), 110); return () => clearInterval(timer);
   }, [step]);
   const check = (key: string, label: string) => <label className="check" key={key}><input type="checkbox" data-check checked={!!done[key]} onChange={(e) => setDone({ ...done, [key]: e.target.checked })} /> <span>{label}</span></label>;
   const all = (...k: string[]) => k.every((x) => done[x]);
@@ -35,11 +37,11 @@ export default function Wizard({ lang, sites, finish }: { lang: Lang; sites: Sit
     connect: { title: L("Connexion en cours", "Connecting"), ready: progress >= 100, body: <><progress max={100} value={progress} /><ul className="how">{[[20, L("Caméra détectée", "Camera detected")], [55, L("Connexion au réseau", "Joining the network")], [85, L("Liaison avec votre compte", "Linking to your account")], [100, L("Prête (simulation)", "Ready (simulation)")]].map(([at, x]) => <li key={x as string} style={{ opacity: progress >= (at as number) ? 1 : 0.35 }}>{progress >= (at as number) ? "✓ " : "… "}{x}</li>)}</ul></> },
     name: { title: L("Nommez la caméra", "Name the camera"), ready: !!name.trim(), body: <><div className="row">{[L("Entrée", "Entrance"), L("Caisse", "Counter"), L("Entrepôt", "Warehouse"), "Parking"].map((x) => <button key={x} aria-pressed={name === x} onClick={() => setName(x)}>{x}</button>)}</div><input aria-label="camera-name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder={L("Autre nom", "Other name")} /></> },
     mount: { title: L("Fixez la caméra", "Mount the camera"), ready: all("mount", "view"), body: <>{pic("mount", L("Hauteur et angle de montage", "Mounting height and angle"))}{list(L("Hauteur conseillée : 2,5 à 3 m, hors de portée.", "Suggested height: 2.5 to 3 m, out of reach."), L("Évitez le contre-jour et les vitres devant l'objectif.", "Avoid backlight and glass in front of the lens."), L("Dehors : modèle étanche et câbles protégés.", "Outdoors: weatherproof model and protected cables."), L("Marquez avec le gabarit, percez, vissez, orientez.", "Mark with the template, drill, screw, aim."), L("Informez les personnes filmées et ne filmez pas chez les voisins.", "Inform people being filmed and do not film neighbours."))}{check("mount", L("Caméra fixée", "Camera mounted"))}{check("view", L("Le cadrage est correct", "The view is correct"))}</> },
-    test: { title: L("Dernier test", "Final test"), ready: all("t1", "t2"), body: <><Feed cameraId="cam1" label={name} /><p><small>{L("Image d'exemple, pas votre caméra.", "Sample image, not your camera.")}</small></p>{check("t1", L("L'image est nette", "Picture is sharp"))}{check("t2", L("Un passage devant la caméra est visible", "Walking past is visible"))}</> },
+    test: { title: L("Dernier test", "Final test"), ready: all("t1", "t2"), body: <><Feed cameraId={id} label={name} live /><p><small>{L("Image d'exemple, pas votre caméra.", "Sample image, not your camera.")}</small></p>{check("t1", L("L'image est nette", "Picture is sharp"))}{check("t2", L("Un passage devant la caméra est visible", "Walking past is visible"))}</> },
   };
   const c = content[step];
   return <div className="card wizard" data-step={step}><div className="row between"><small>{L("Étape", "Step")} {i + 1}/{steps.length}</small><small>SIMULATION</small></div><progress max={steps.length} value={i + 1} />
     <h3>{c.title}</h3>{c.body}
-    <div className="row between"><button disabled={i === 0} onClick={() => setI(i - 1)}>{L("Retour", "Back")}</button><button className="primary" data-next disabled={!c.ready} onClick={() => i < steps.length - 1 ? setI(i + 1) : finish(site, name)}>{i < steps.length - 1 ? L("Continuer", "Continue") : L("Terminer", "Finish")}</button></div>
+    <div className="row between"><button disabled={i === 0} onClick={() => setI(i - 1)}>{L("Retour", "Back")}</button><button className="primary" data-next disabled={!c.ready} onClick={() => i < steps.length - 1 ? setI(i + 1) : finish(site, name, id)}>{i < steps.length - 1 ? L("Continuer", "Continue") : L("Terminer", "Finish")}</button></div>
     <p><small>{L("Les caméras réservées au cloud d'un fabricant peuvent être incompatibles. NDASI vise ONVIF et RTSP.", "Cameras locked to a vendor cloud may be incompatible. NDASI targets ONVIF and RTSP.")}</small></p></div>;
 }

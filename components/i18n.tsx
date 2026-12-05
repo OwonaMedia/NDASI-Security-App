@@ -39,7 +39,7 @@ const d = {
   back: ["Retour", "Back"], full: ["Plein écran", "Fullscreen"], snapshot: ["Capture", "Snapshot"],
   ptz: ["PTZ (simulé)", "PTZ (simulated)"], rec: ["Enregistrement", "Recording"],
   off: ["Arrêt", "Off"], continuous: ["Continu", "Continuous"], motion: ["Sur mouvement", "On motion"],
-  name: ["Nom", "Name"], addCam: ["Ajouter une caméra démo", "Add demo camera"], addSite: ["Ajouter un site", "Add site"],
+  name: ["Nom", "Name"], addCam: ["Ajouter une caméra", "Add camera"], addSite: ["Ajouter un site", "Add site"],
   add: ["Ajouter", "Add"], ack: ["Traiter", "Acknowledge"], done: ["Traité", "Done"],
   play: ["Lire", "Play"], pause: ["Pause", "Pause"], del: ["Supprimer", "Delete"], date: ["Date", "Date"],
   none: ["Aucun résultat", "No results"], noconf: ["NON CONFIGURÉ", "NOT CONFIGURED"], role: ["Rôle", "Role"],

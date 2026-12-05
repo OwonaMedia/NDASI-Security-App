@@ -5,3 +5,5 @@ export const EXAMPLE_PLANS = [
   { name: "PROFESSIONAL", max: 20, price: 70000 },
   { name: "ENTERPRISE", max: 0, price: 0 },
 ];
+/** max 0 = unlimited (individual offer). */
+export const atLimit = (cameraCount: number, plan: number) => { const max = EXAMPLE_PLANS[plan]?.max ?? 0; return max > 0 && cameraCount >= max; };

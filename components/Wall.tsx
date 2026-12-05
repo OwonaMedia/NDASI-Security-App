@@ -3,8 +3,9 @@ import { useRef, useState } from "react";
 import Feed from "./Feed";
 import { useLang, type Lang } from "./i18n";
 import { LAYOUTS, paginate, type Layout } from "../lib/wall";
+import type { CamConfig } from "../lib/config";
 
-export interface WallCam { id: string; feed: string; name: string; offline?: boolean; status?: string }
+export interface WallCam { id: string; feed: string; name: string; offline?: boolean; status?: string; config?: CamConfig; recording?: boolean }
 const CELLS: Record<Layout, number> = { list: 0, "1": 1, "4": 4, "6": 6, "9": 9 };
 
 function LayoutIcon({ layout }: { layout: Layout }) {
@@ -34,7 +35,7 @@ export default function Wall({ lang, cameras, layout, setLayout, open }: { lang:
     <div className="layouts" role="group" aria-label={L("Disposition", "Layout")}>{LAYOUTS.map((l) => <button key={l} data-layout={l} aria-label={names[l]} title={names[l]} aria-pressed={layout === l} onClick={() => choose(l)}><LayoutIcon layout={l} /></button>)}</div>
     <div className={`cells l${layout}`} onTouchStart={(e) => { touch.current = e.touches[0]!.clientX; }} onTouchEnd={(e) => { const dx = e.changedTouches[0]!.clientX - touch.current; if (layout !== "list" && Math.abs(dx) > 60) setPage(view.page + (dx < 0 ? 1 : -1)); }}>
       {view.items.map((c) => <button key={c.id} data-cam={c.id} data-camera={c.name} className={layout === "list" ? "card tile" : "cell"} aria-pressed={layout === "list" ? undefined : picked?.id === c.id} onClick={() => tap(c.id)}>
-        <Feed cameraId={c.feed} offline={c.offline} label={c.name} />{layout === "list" && <><span>{c.name}</span>{c.status && <small className={c.offline ? "OFFLINE" : "ONLINE"}>{c.status}</small>}</>}</button>)}
+        <Feed cameraId={c.feed} offline={c.offline} label={c.name} live config={c.config} recording={c.recording} />{layout === "list" && <><span>{c.name}</span>{c.status && <small className={c.offline ? "OFFLINE" : "ONLINE"}>{c.status}</small>}</>}</button>)}
       {Array.from({ length: Math.max(0, CELLS[layout] - view.items.length) }, (_, i) => <div key={i} className="cell empty">+</div>)}
     </div>
     {layout !== "list" && cameras.length > 0 && <>

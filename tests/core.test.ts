@@ -102,3 +102,45 @@ test("installation steps depend on the method", () => {
   assert.equal(installSteps("qr").length, 11);
   assert.ok(!installSteps("cable").includes("reset"));
 });
+
+import { removeCamera, removeSite } from "../lib/demo-actions";
+import { atLimit } from "../lib/plans";
+import { alerts, canDetect, localDay, makeEvent, newCameraId } from "../lib/sim";
+import { DEFAULT_CONFIG } from "../lib/config";
+test("history is anchored to now and offline cameras stay silent", () => {
+  const now = Date.UTC(2030, 0, 10, 8);
+  const x = createDemoData(now);
+  assert.ok(x.events.every((e) => Date.parse(e.at) < now));
+  assert.ok(now - Date.parse(x.events[0]!.at) < 3600_000);
+  const off = new Set(x.cameras.filter((c) => c.status === "OFFLINE").map((c) => c.id));
+  assert.ok(x.events.filter((e) => off.has(e.cameraId)).every((e) => e.type === "CAMERA_OFFLINE"));
+});
+test("alerts follow site mode and camera settings", () => {
+  const noon = "2026-12-05T11:00:00Z", night = "2026-12-05T22:00:00Z";
+  assert.equal(alerts("MOTION", noon, "away", DEFAULT_CONFIG, true), true);
+  assert.equal(alerts("MOTION", noon, "home", DEFAULT_CONFIG, true), false);
+  assert.equal(alerts("PERSON", noon, "home", DEFAULT_CONFIG, true), true);
+  assert.equal(alerts("MOTION", noon, "night", DEFAULT_CONFIG, true), false);
+  assert.equal(alerts("MOTION", night, "night", DEFAULT_CONFIG, true), true);
+  assert.equal(alerts("MOTION", noon, "off", DEFAULT_CONFIG, true), false);
+  assert.equal(alerts("MOTION", noon, "away", { ...DEFAULT_CONFIG, notify: "night" }, true), false);
+  assert.equal(alerts("CAMERA_OFFLINE", noon, "off", DEFAULT_CONFIG, true), true);
+  assert.equal(alerts("MOTION", noon, "away", DEFAULT_CONFIG, false), false);
+  assert.equal(canDetect(d.cameras[0]!, { ...DEFAULT_CONFIG, privacy: true }), false);
+  assert.equal(makeEvent("cam1", "MOTION", "off").recorded, false);
+  assert.equal(localDay("2026-12-05T23:30:00Z"), "2026-12-06");
+});
+test("removal is tenant-safe and cleans up shares", () => {
+  assert.throws(() => removeCamera(d, user("u-c2"), "cam1"), /FORBIDDEN/);
+  assert.throws(() => removeCamera(d, user("u-view"), "cam1"), /FORBIDDEN/);
+  const x = removeCamera(d, user("u-c1"), "cam1");
+  assert.ok(!x.events.some((e) => e.cameraId === "cam1"));
+  assert.deepEqual(x.users.find((u) => u.id === "u-view")!.cameraIds, ["cam2"]);
+  assert.throws(() => removeSite(d, user("u-c1"), "s1"), /SITE_NOT_EMPTY/);
+});
+test("plan limits and footage matching the camera name", () => {
+  assert.equal(atLimit(2, 0), true); assert.equal(atLimit(6, 1), false); assert.equal(atLimit(99, 3), false);
+  assert.match(clipFor(newCameraId("Parking", 1000)), /car/);
+  assert.match(clipFor(newCameraId("Counter", 1000)), /store|worker/);
+  assert.match(clipFor(newCameraId("Entrance", 1000)), /people|person-detection/);
+});

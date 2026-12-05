@@ -19,7 +19,7 @@ export default function Phone({ src = "/demo/app" }: { src?: string }) {
     <div className="phone-box" style={{ width: W * scale, height: H * scale }}>
       <div className="phone" style={{ transform: `scale(${scale})` }}>
         <div className="screen">
-          <div className="status" aria-hidden><span>{time}</span><i className="island" /><span>●●● ▮</span></div>
+          <div className="status" aria-hidden><span>{time}</span><i className="island" /><span><svg width="62" height="14" viewBox="0 0 62 14" fill="currentColor">{[0, 1, 2, 3].map((i) => <rect key={i} x={i * 5} y={9 - i * 3} width="3.4" height={4 + i * 3} rx="1" />)}<path d="M30 12.5l-2.6-3a4 4 0 0 1 5.2 0zM24.6 6.4a8.2 8.2 0 0 1 10.8 0l-1.5 1.8a6 6 0 0 0-7.8 0z" /><rect x="40" y="2" width="18" height="10" rx="3" fill="none" stroke="currentColor" /><rect x="42" y="4" width="12" height="6" rx="1" /><rect x="59.3" y="5" width="2" height="4" rx="1" /></svg></span></div>
           {hash !== null && <iframe src={src + hash} title="NDASI Security" allow="fullscreen" allowFullScreen />}
           <div className="homebar" aria-hidden />
         </div>

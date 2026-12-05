@@ -1,7 +1,8 @@
 import type { Camera, CameraEvent, DemoData, EventType, Site, User } from "./types";
 
 // Fictitious DEMO data only. IPs come from the documentation range 192.0.2.0/24.
-export function createDemoData(): DemoData {
+/** `now` anchors the fictitious history; the default keeps tests deterministic. */
+export function createDemoData(now = Date.UTC(2026, 11, 4, 12)): DemoData {
   const customers = [
     { id: "c1", name: "Demo Mfoundi Shop" },
     { id: "c2", name: "Demo Wouri Logistics" },
@@ -26,11 +27,17 @@ export function createDemoData(): DemoData {
       protocol: n % 3 ? "RTSP" : "ONVIF", status: n % 7 === 6 ? "OFFLINE" : "ONLINE",
     };
   }));
-  const types: EventType[] = ["MOTION", "PERSON", "CAMERA_OFFLINE", "CAMERA_ONLINE", "RECORDING_STARTED", "RECORDING_STOPPED", "STORAGE_WARNING", "SYSTEM_WARNING"];
-  const events: CameraEvent[] = Array.from({ length: 40 }, (_, i) => ({
-    id: `e${i + 1}`, cameraId: cameras[(i * 4) % cameras.length]!.id, type: types[i % types.length]!,
-    at: new Date(Date.UTC(2026, 11, 4, 12) - i * 4 * 3600_000).toISOString(), acknowledged: i > 8,
+  const types: EventType[] = ["MOTION", "PERSON", "MOTION", "RECORDING_STARTED", "PERSON", "MOTION", "RECORDING_STOPPED", "MOTION", "PERSON", "SYSTEM_WARNING", "MOTION", "STORAGE_WARNING"];
+  const online = cameras.filter((c) => c.status === "ONLINE");
+  // Irregular gaps, newest first; offline cameras only report that they went offline.
+  const history: CameraEvent[] = Array.from({ length: 40 }, (_, i) => ({
+    id: `e${i + 1}`, cameraId: online[(i * 4 + Math.floor(i / 5)) % online.length]!.id, type: types[i % types.length]!,
+    at: new Date(now - (6 + i * 211 + ((i * i * 37) % 97)) * 60_000 - ((i * 13) % 60) * 1000).toISOString(), acknowledged: i > 5,
   }));
+  const outages: CameraEvent[] = cameras.filter((c) => c.status === "OFFLINE").map((c, i) => ({
+    id: `off${c.id}`, cameraId: c.id, type: "CAMERA_OFFLINE", at: new Date(now - (95 + i * 140) * 60_000).toISOString(), acknowledged: false,
+  }));
+  const events = [...history, ...outages].sort((a, b) => b.at.localeCompare(a.at));
   const users: User[] = [
     { id: "u-super", name: "Demo Super Admin", role: "SUPER_ADMIN" },
     { id: "u-admin", name: "Demo Admin", role: "ADMIN" },

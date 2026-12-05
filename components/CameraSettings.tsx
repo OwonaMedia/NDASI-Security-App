@@ -1,7 +1,8 @@
 "use client";
 import { useLang, type Lang } from "./i18n";
-export interface CamConfig { sensitivity: number; zone: string; privacy: boolean; notify: string; quality: string }
-export const DEFAULT_CONFIG: CamConfig = { sensitivity: 50, zone: "all", privacy: false, notify: "always", quality: "auto" };
+import type { CamConfig } from "../lib/config";
+export { DEFAULT_CONFIG } from "../lib/config";
+export type { CamConfig };
 export default function CameraSettings({ lang, value: v, change }: { lang: Lang; value: CamConfig; change: (v: CamConfig) => void }) {
   const L = useLang().trFor(lang);
   const sel = (label: string, key: "zone" | "notify" | "quality", opts: [string, string][]) => <label className="check">{label} <select data-cfg={key} value={v[key]} onChange={(e) => change({ ...v, [key]: e.target.value })}>{opts.map(([o, n]) => <option key={o} value={o}>{n}</option>)}</select></label>;
