@@ -26,6 +26,7 @@ const d = {
   notifyOff: ["Notifications désactivées", "Benachrichtigungen deaktiviert", "Notifications disabled"], current: ["Actuel", "Aktuell", "Current"], choose: ["Choisir (démo)", "Wählen (Demo)", "Choose (demo)"], tooSmall: ["Trop de caméras", "Zu viele Kameras", "Too many cameras"],
   noPayment: ["Prix d'exemple. Aucun paiement n'est effectué.", "Beispielpreise. Es erfolgt keine Zahlung.", "Example prices. No payment is made."], noSend: ["Démo : les demandes ne sont pas envoyées.", "Demo: Anfragen werden nicht versendet.", "Demo: requests are not sent."],
   install: ["Installation", "Installation", "Installation"], operations: ["Exploitation", "Betrieb", "Operations"],
+  account: ["Mon compte", "Mein Konto", "My account"],
   dashboard: ["Tableau de bord", "Dashboard", "Dashboard"], cameras: ["Caméras", "Kameras", "Cameras"], sites: ["Sites", "Standorte", "Sites"],
   events: ["Événements", "Ereignisse", "Events"], recordings: ["Enregistrements", "Aufzeichnungen", "Recordings"], users: ["Utilisateurs", "Benutzer", "Users"],
   customers: ["Clients", "Kunden", "Customers"], plans: ["Forfaits", "Tarife", "Plans"], system: ["État système", "Systemstatus", "System status"],

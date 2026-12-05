@@ -8,7 +8,7 @@ export default function Home() {
   return <div className="light">
     <header className="bar"><b>NDASI Security</b><LangSwitch lang={lang} setLang={setLang} /></header>
     <main>
-      <section className="hero"><div><h1>{t("slogan")}</h1><p>{t("intro")}</p><a className="cta" href="/demo">{t("openDemo")}</a></div>
+      <section className="hero"><div><h1>{t("slogan")}</h1><p>{t("intro")}</p><a className="cta" href="/demo">{t("openDemo")}</a> <a href="/compte">{t("account")}</a></div>
         <Feed cameraId="cam2" label="DEMO" /></section>
       <h2>{t("features")}</h2><div className="grid">{(["f1", "f2", "f3", "f4"] as const).map((k) => <div className="card" key={k}>{t(k)}</div>)}</div>
       <h2>{t("products")}</h2><nav className="grid">{PRODUCTS.map((p) => <a className="card" key={p.slug} href={`/produits/${p.slug}`}>{p.title[LANGS.indexOf(lang)]}</a>)}</nav>
