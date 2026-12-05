@@ -69,3 +69,8 @@ details{background:var(--surface);border:1px solid var(--line);border-radius:14p
 .wall.large.turned{inset:auto;top:0;left:100vw;width:100vh;height:100vw;transform-origin:top left;transform:rotate(90deg);display:grid;grid-template-columns:auto minmax(180px,240px);gap:6px 12px;justify-content:center;align-content:center}
 .wall.large.turned .layouts{display:none}.wall.large.turned .cells{grid-column:1;grid-row:1/3;align-self:center;width:min(calc((100vw - 34px)*1.33),calc(100vh - 220px))}.wall.large.turned .cells~.row{grid-column:2;margin:0;align-self:end}.wall.large.turned .cells~.row:last-child{align-self:start;flex-direction:column;align-items:stretch}.wall.large.turned .row .row{margin:0;justify-content:center}
 .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}.filters label{display:flex;gap:6px;align-items:center;min-width:0}.filters select,.filters input{width:100%;min-width:0}
+/* installation guide */
+.wizard h3{font-size:20px;margin-top:10px}.illu{display:block;width:100%;height:auto;margin:8px 0}.how{padding-left:22px;margin:10px 0}.how li{margin:6px 0}
+progress{width:100%;height:8px;accent-color:var(--primary)}.wizard select,.wizard input:not([type=checkbox]){width:100%}.wizard .check{flex-wrap:nowrap;font-weight:600}
+.leds td{padding:3px 6px 3px 0;vertical-align:top;font-size:14px}.leds i{display:block;width:12px;height:12px;border-radius:50%;margin-top:5px}
+.wizard .menu button::after{content:none}

@@ -1,0 +1,26 @@
+/** Original example drawings for the installation guide (generic camera, not a specific product). */
+export type Scene = "box" | "mount" | "power" | "reset" | "network" | "cable" | "scan" | "search";
+const C = { line: "#0f1b33", body: "#ffffff", blue: "#1f4fd8", sun: "#ffc53d", red: "#e5484d", soft: "#dbe5fb", wall: "#c3cde0" };
+function Cam({ x, y, s = 1, led = C.blue }: { x: number; y: number; s?: number; led?: string }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`} stroke={C.line} strokeWidth={2.5}><rect x={-34} y={26} width={68} height={16} rx={6} fill={C.wall} /><circle r={32} fill={C.body} /><circle r={17} fill={C.line} /><circle r={7} fill={C.blue} stroke="none" /><circle cx={20} cy={-20} r={4} fill={led} stroke="none" /></g>;
+}
+function Phone({ x, y, children }: { x: number; y: number; children?: React.ReactNode }) {
+  return <g transform={`translate(${x} ${y})`}><rect width={74} height={128} rx={14} fill={C.line} /><rect x={5} y={8} width={64} height={112} rx={9} fill={C.body} />{children}</g>;
+}
+const Text = ({ x, y, children }: { x: number; y: number; children: React.ReactNode }) => <text x={x} y={y} fontSize={13} fontWeight={700} fill={C.line} textAnchor="middle">{children}</text>;
+const waves = (x: number, y: number) => <g fill="none" stroke={C.blue} strokeWidth={4} strokeLinecap="round">{[12, 24, 36].map((r) => <path key={r} d={`M${x - r} ${y - r * 0.6}Q${x} ${y - r * 1.5} ${x + r} ${y - r * 0.6}`} />)}<circle cx={x} cy={y} r={3} fill={C.blue} /></g>;
+/** Decorative pattern that looks like a code but deliberately cannot be scanned. */
+const fakeCode = <g fill={C.line}>{Array.from({ length: 64 }, (_, i) => (i * 7 + (i >> 3) * 5) % 3 === 0 && <rect key={i} x={13 + (i % 8) * 6} y={32 + (i >> 3) * 6} width={5} height={5} />)}<rect x={10} y={84} width={54} height={14} rx={3} fill={C.sun} /><text x={37} y={95} fontSize={10} fontWeight={800} textAnchor="middle">DEMO</text></g>;
+
+export default function Illustration({ scene, alt }: { scene: Scene; alt: string }) {
+  return <svg className="illu" viewBox="0 0 320 180" role="img" aria-label={alt}><rect width={320} height={180} rx={16} fill={C.soft} />
+    {scene === "box" && <><Cam x={64} y={72} /><g stroke={C.line} strokeWidth={2.5} fill={C.body}><rect x={130} y={55} width={42} height={40} rx={7} /><path d="M142 55V40M160 55V40" /><path d="M205 55c40 0 -10 45 30 45s0-40 35-40" fill="none" /><rect x={55} y={135} width={80} height={14} rx={3} /><path d="M190 135h12l-3 22h-6zM225 135h12l-3 22h-6z" /></g><Text x={64} y={128}>1</Text><Text x={151} y={115}>2</Text><Text x={240} y={115}>3</Text><Text x={95} y={170}>4</Text><Text x={214} y={174}>5</Text></>}
+    {scene === "mount" && <><rect x={24} y={14} width={14} height={152} fill={C.wall} /><path d="M38 38h34" stroke={C.line} strokeWidth={8} /><Cam x={92} y={46} s={0.75} /><path d="M112 58 296 150H170z" fill={C.sun} opacity={0.45} /><path d="M24 166h272" stroke={C.line} strokeWidth={3} /><g stroke={C.blue} strokeWidth={2.5}><path d="M52 52v112M46 60l6-8 6 8M46 156l6 8 6-8" fill="none" /></g><Text x={92} y={112}>2,5–3 m</Text><circle cx={240} cy={118} r={9} fill={C.line} /><path d="M240 128v22M228 164l12-14 12 14M228 138h24" stroke={C.line} strokeWidth={4} /></>}
+    {scene === "power" && <><Cam x={80} y={76} led={C.red} /><path d="M80 118v22h120v-40h30" fill="none" stroke={C.line} strokeWidth={4} /><g fill={C.body} stroke={C.line} strokeWidth={2.5}><rect x={230} y={70} width={56} height={62} rx={10} /><circle cx={247} cy={101} r={5} fill={C.line} /><circle cx={269} cy={101} r={5} fill={C.line} /></g><circle cx={100} cy={56} r={13} fill="none" stroke={C.red} strokeWidth={3} /><Text x={170} y={34}>LED</Text></>}
+    {scene === "reset" && <><Cam x={100} y={80} s={1.35} led={C.red} /><circle cx={100} cy={135} r={7} fill={C.sun} stroke={C.line} strokeWidth={2} /><path d="M215 150 125 138" stroke={C.line} strokeWidth={9} strokeLinecap="round" /><Text x={232} y={62}>RESET · 10 s</Text><Text x={232} y={88}>♪ ♪</Text></>}
+    {scene === "network" && <><g fill={C.body} stroke={C.line} strokeWidth={2.5}><rect x={45} y={108} width={100} height={36} rx={9} /><path d="M62 108V74M128 108V74" /></g><circle cx={70} cy={126} r={4} fill={C.blue} /><circle cx={86} cy={126} r={4} fill={C.blue} />{waves(95, 80)}<Cam x={240} y={90} led={C.red} /><Text x={95} y={168}>Wi-Fi 2,4 GHz</Text></>}
+    {scene === "cable" && <><g fill={C.body} stroke={C.line} strokeWidth={2.5}><rect x={190} y={96} width={104} height={40} rx={9} /></g>{[208, 228, 248, 268].map((x) => <rect key={x} x={x} y={108} width={12} height={14} fill={C.line} />)}<Cam x={72} y={70} /><path d="M72 112v46h161v-36" fill="none" stroke={C.blue} strokeWidth={5} /><Text x={150} y={150}>LAN / PoE</Text></>}
+    {scene === "scan" && <><Phone x={45} y={26}>{fakeCode}</Phone><Cam x={252} y={84} led={C.red} /><g stroke={C.blue} strokeWidth={2.5} fill="none"><path d="M128 90h78M136 84l-8 6 8 6M198 84l8 6-8 6" /></g><Text x={167} y={76}>≈ 15 cm</Text></>}
+    {scene === "search" && <><Phone x={45} y={26}><circle cx={37} cy={64} r={22} fill="none" stroke={C.blue} strokeWidth={3} /><circle cx={37} cy={64} r={9} fill={C.blue} /></Phone>{waves(180, 110)}<Cam x={258} y={90} /></>}
+  </svg>;
+}

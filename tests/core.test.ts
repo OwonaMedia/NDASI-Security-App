@@ -96,3 +96,9 @@ test("camera wall paging", () => {
   assert.equal(paginate(six, "1", 99).page, 5);
   assert.equal(paginate([], "9", 0).pages, 1);
 });
+
+import { installSteps } from "../lib/install";
+test("installation steps depend on the method", () => {
+  assert.equal(installSteps("qr").length, 11);
+  assert.ok(!installSteps("cable").includes("reset"));
+});
