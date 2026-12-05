@@ -8,6 +8,7 @@ const P: Record<string, string> = {
 export default function Icon({ name, size = 24 }: { name: string; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={P[name] ?? P.more} /></svg>;
 }
+/** CM REC logo (blinking record dot). Still image for people who prefer reduced motion. */
 export function Brand() {
-  return <><svg width={32} height={32} viewBox="0 0 32 32" aria-hidden><rect width={32} height={32} rx={9} fill="#1f4fd8" /><circle cx={16} cy={16} r={8} fill="none" stroke="#fff" strokeWidth={3} /><circle cx={21} cy={11} r={4} fill="#ffc53d" /></svg><span>NDASI Security</span></>;
+  return <><picture className="logo"><source srcSet="/brand/cmrec.png" media="(prefers-reduced-motion: reduce)" /><img src="/brand/cmrec.gif" width={140} height={32} alt="CM REC" /></picture><span className="by">by NDASI</span></>;
 }
