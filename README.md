@@ -1,4 +1,4 @@
-# NDASI Security
+# CM REC (by NDASI)
 
 Erste klickbare **Demo** (Next.js). Alle Daten sind fiktiv, die Kameravideos sind frei lizenzierte Beispielaufnahmen (CC BY 4.0, siehe public/demo/ATTRIBUTION.md).
 
